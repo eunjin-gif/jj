@@ -712,14 +712,43 @@ model.traverse((child) => {
     ? child.material : [child.material];
 
   materials.forEach((mat) => {
-    if (mat.name === "Torus" && mat.map) {
+    if (mat.name !== "Torus" || !mat.map) return;
 
-      mat.emissive.set(0xffe3b5);
-      mat.emissiveMap = mat.map;
-      mat.emissiveIntensity = 0.8;
-      mat.needsUpdate = true;
+    const img = mat.map.image;
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
 
-    }
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 산수화 종이 영역만 선택
+    const regions = [
+      [0.466, 0.000, 0.187, 0.253],
+      [0.306, 0.306, 0.187, 0.253],
+      [0.497, 0.257, 0.187, 0.248],
+      [0.000, 0.176, 0.268, 0.187]
+    ];
+
+    regions.forEach(([x, y, w, h]) => {
+      const sx = x * canvas.width;
+      const sy = y * canvas.height;
+      const sw = w * canvas.width;
+      const sh = h * canvas.height;
+
+      ctx.drawImage(img, sx, sy, sw, sh,
+        sx, sy, sw, sh);
+    });
+
+    const mask = new THREE.CanvasTexture(canvas);
+    mask.flipY = mat.map.flipY;
+    mask.colorSpace = THREE.SRGBColorSpace;
+
+    mat.emissive.set(0xffecd2);
+    mat.emissiveMap = mask;
+    mat.emissiveIntensity = 0.6;
+    mat.needsUpdate = true;
   });
 });
 
