@@ -162,16 +162,32 @@
     const imageHome = new THREE.Vector3(0, 0, 0);
 
     // 조명
-    scene.add(
-      new THREE.HemisphereLight(0xffffff, 0x444444, 1.5)
-    ); 
-    // 환경라이트, 수치가 밝기
-    const directionalLight = new THREE.DirectionalLight(
-      0xffffff, 2
-    );
-    
-    directionalLight.position.set(1, 2, 3);
-    scene.add(directionalLight);
+scene.add(
+  new THREE.AmbientLight(0xffffff, 1.0)
+);
+
+scene.add(
+  new THREE.HemisphereLight(0xffffff, 0xaaaaaa, 2.0)
+);
+
+// 정면 조명
+const directionalLight = new THREE.DirectionalLight(
+  0xffffff, 2.5
+);
+
+directionalLight.position.set(1, 2, 3);
+scene.add(directionalLight);
+
+// 반대편 보조 조명
+const fillLight = new THREE.DirectionalLight(
+  0xffffff, 1.5
+);
+
+fillLight.position.set(-1, 1, -2);
+scene.add(fillLight);
+
+// 콘텐츠 설정
+const TARGET_MODEL_SIZE = 0.75;
 
     // 콘텐츠 설정
     const TARGET_MODEL_SIZE = 0.75;
