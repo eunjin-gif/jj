@@ -704,7 +704,8 @@
       (gltf) => {
 
         const model = gltf.scene;
-        const model = gltf.scene;
+       
+const model = gltf.scene;
 
 // 등불 발광 효과
 model.traverse((child) => {
@@ -713,13 +714,12 @@ model.traverse((child) => {
       ? child.material : [child.material];
 
     materials.forEach((mat) => {
-      if (
-        ["mat9", "mat10"].includes(mat.name.toLowerCase())
-        && mat.emissive
-      ) {
+      console.log("재질 이름:", mat.name);
+
+      if (/^mat\.?0?(9|10)$/i.test(mat.name) && mat.emissive) {
         mat.emissive.set(0xffe3b5);
-        mat.emissiveMap = mat.emissiveMap || mat.map;
-        mat.emissiveIntensity = 1.5;
+        mat.emissiveMap = mat.map || mat.emissiveMap;
+        mat.emissiveIntensity = 2.0;
         mat.needsUpdate = true;
       }
     });
@@ -736,15 +736,7 @@ if (gltf.animations.length > 0) {
     action.play();
   });
 }
-        if (gltf.animations.length > 0) {
-  mixer = new THREE.AnimationMixer(model);
 
-  gltf.animations.forEach((clip) => {
-    const action = mixer.clipAction(clip);
-    action.setLoop(THREE.LoopRepeat, Infinity);
-    action.play();
-  });
-}
 
         const box = new THREE.Box3().setFromObject(model);
 
