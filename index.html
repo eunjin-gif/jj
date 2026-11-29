@@ -704,6 +704,38 @@
       (gltf) => {
 
         const model = gltf.scene;
+        const model = gltf.scene;
+
+// 등불 발광 효과
+model.traverse((child) => {
+  if (child.isMesh) {
+    const materials = Array.isArray(child.material)
+      ? child.material : [child.material];
+
+    materials.forEach((mat) => {
+      if (
+        ["mat9", "mat10"].includes(mat.name.toLowerCase())
+        && mat.emissive
+      ) {
+        mat.emissive.set(0xffe3b5);
+        mat.emissiveMap = mat.emissiveMap || mat.map;
+        mat.emissiveIntensity = 1.5;
+        mat.needsUpdate = true;
+      }
+    });
+  }
+});
+
+// 등불 흔들림 애니메이션
+if (gltf.animations.length > 0) {
+  mixer = new THREE.AnimationMixer(model);
+
+  gltf.animations.forEach((clip) => {
+    const action = mixer.clipAction(clip);
+    action.setLoop(THREE.LoopRepeat, Infinity);
+    action.play();
+  });
+}
         if (gltf.animations.length > 0) {
   mixer = new THREE.AnimationMixer(model);
 
