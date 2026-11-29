@@ -179,7 +179,7 @@
     // 콘텐츠 urls
     const VIDEO_FILE = "./Comp1.mp4";
     const IMAGE_FILE = "./background.jpg";
-    const MODEL_FILE = "./lanternjin.glb";
+    const MODEL_FILE = "./lanternnight.glb";
 
     // 영상과 이미지 사이 간격 (마커 가로 길이 1 기준)
     // 영상 아래에 재생바 0.15
@@ -705,25 +705,23 @@
 
         const model = gltf.scene;
     
-
 // 등불 발광 효과
 model.traverse((child) => {
-  if (child.isMesh) {
-    const materials = Array.isArray(child.material)
-      ? child.material : [child.material];
+  if (!child.isMesh) return;
 
-    materials.forEach((mat) => {
-      if (
-        mat.name.toLowerCase().includes("lanternpaper")
-        && mat.emissive
-      ) {
-        mat.emissive.set(0xffe3b5);
-        mat.emissiveMap = mat.map || mat.emissiveMap;
-        mat.emissiveIntensity = 2.5;
-        mat.needsUpdate = true;
-      }
-    });
-  }
+  const materials = Array.isArray(child.material)
+    ? child.material : [child.material];
+
+  materials.forEach((mat) => {
+    if (mat.name === "Torus" && mat.map) {
+
+      mat.emissive.set(0xffe3b5);
+      mat.emissiveMap = mat.map;
+      mat.emissiveIntensity = 0.8;
+      mat.needsUpdate = true;
+
+    }
+  });
 });
 
 // 등불 흔들림 애니메이션
