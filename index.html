@@ -161,31 +161,17 @@
     // 이미지의 기본(초기화) 위치: 영상 아래쪽
     const imageHome = new THREE.Vector3(0, 0, 0);
 
-    // 조명
+ // 조명
 scene.add(
-  new THREE.AmbientLight(0xffffff, 1.0)
+  new THREE.HemisphereLight(0xffffff, 0x444444, 1.5)
 );
 
-scene.add(
-  new THREE.HemisphereLight(0xffffff, 0xaaaaaa, 2.0)
-);
-
-// 정면 조명
 const directionalLight = new THREE.DirectionalLight(
-  0xffffff, 2.5
+  0xffffff, 2
 );
 
 directionalLight.position.set(1, 2, 3);
 scene.add(directionalLight);
-
-// 반대편 보조 조명
-const fillLight = new THREE.DirectionalLight(
-  0xffffff, 1.5
-);
-
-fillLight.position.set(-1, 1, -2);
-scene.add(fillLight);
-
     // 콘텐츠 설정
     const TARGET_MODEL_SIZE = 0.75;
     const MODEL_HEIGHT_OFFSET = 0.03;
