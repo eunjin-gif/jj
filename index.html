@@ -151,6 +151,7 @@
     // 3D 모델은 modelMoveGroup, 영상은 backgroundMoveGroup, 이미지는 imageMoveGroup에 넣고
     // 두 손가락이 닿은 대상의 위치변경
     const modelMoveGroup = new THREE.Group();
+    modelMoveGroup.position.set(0.35, 0.25, 0);
     const backgroundMoveGroup = new THREE.Group();
     const imageMoveGroup = new THREE.Group();
     anchor.group.add(modelMoveGroup);
@@ -173,7 +174,7 @@
     scene.add(directionalLight);
 
     // 콘텐츠 설정
-    const TARGET_MODEL_SIZE = 1.00;
+    const TARGET_MODEL_SIZE = 0.75;
     const MODEL_HEIGHT_OFFSET = 0.03;
     // 콘텐츠 urls
     const VIDEO_FILE = "./Comp1.mp4";
@@ -190,6 +191,8 @@
     const VIDEO_BAR_OFFSET = 0.05;       // 영상과 바 중심까지 거리
 
     let modelRoot = null;
+    let mixer = null;
+    const clock = new THREE.Clock();
     let initialFitScale = 1;
 
     let video = null;
@@ -701,6 +704,15 @@
       (gltf) => {
 
         const model = gltf.scene;
+        if (gltf.animations.length > 0) {
+  mixer = new THREE.AnimationMixer(model);
+
+  gltf.animations.forEach((clip) => {
+    const action = mixer.clipAction(clip);
+    action.setLoop(THREE.LoopRepeat, Infinity);
+    action.play();
+  });
+}
 
         const box = new THREE.Box3().setFromObject(model);
 
@@ -808,10 +820,16 @@
         started = true;
         starting = false;
 
-        renderer.setAnimationLoop(() => {
-          updateVideoBar();
-          renderer.render(scene, camera);
-        });
+      renderer.setAnimationLoop(() => {
+  const delta = clock.getDelta();
+
+  if (mixer && targetVisible) {
+    mixer.update(delta);
+  }
+
+  updateVideoBar();
+  renderer.render(scene, camera);
+});
 
         updateStatus();
 
